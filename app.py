@@ -1,4 +1,5 @@
 import pickle
+from pathlib import Path
 import numpy as np
 import Orange
 import streamlit as st
@@ -12,7 +13,8 @@ st.write(
 
 @st.cache_resource
 def load_model():
-  with open("heart_model.pkcls", "rb") as f:
+  model_path = Path(__file__).resolve().parent / "heart_model.pkcls"
+  with open(model_path, "rb") as f:
     return pickle.load(f)
 
 
@@ -110,7 +112,7 @@ if submitted:
   }
 
   # Build a 1-row Orange Table matching the exact attribute order and domain of your model
-normalized_inputs = {k.strip().lower(): v for k, v in inputs.items()}
+  normalized_inputs = {k.strip().lower(): v for k, v in inputs.items()}
 
   row_vals = []
   for attr in domain.attributes:
