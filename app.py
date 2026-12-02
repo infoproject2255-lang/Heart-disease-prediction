@@ -110,19 +110,40 @@ if submitted:
   }
 
   # Build a 1-row Orange Table matching the exact attribute order and domain of your model
+normalized_inputs = {k.strip().lower(): v for k, v in inputs.items()}
+
   row_vals = []
   for attr in domain.attributes:
-    val = inputs.get(attr.name, np.nan)
-    if attr.is_discrete:
-      str_val = str(int(val)) if not np.isnan(val) else "?"
-      row_vals.append(attr.to_val(str_val) if str_val in attr.values else np.nan)
-    else:
-      row_vals.append(float(val))
+    key = attr.name.strip().lower()
+    val = normalized_inputs.get(key, 0.0)
 
-  X_input = np.array([row_vals], dtype=float)
-  patient_table = Orange.data.Table.from_numpy(
-      Orange.data.Domain(domain.attributes), X=X_input
+    if attr.is_discrete:
+      str_val = "" if val is None else str(val).strip()
+      if str_val in attr.values:
+        code = float(attr.values.index(str_val))
+      else:
+        matched_idx = next(
+            (
+                i
+                for i, v in enumerate(attr.values)
+                if str(v).strip().rstrip("0").rstrip(".")
+                == str_val.rstrip("0").rstrip(".")
+            ),
+            0,
+        )
+        code = float(matched_idx)
+      row_vals.append(code)
+    else:
+      try:
+        num_val = float(val)
+        row_vals.append(0.0 if not np.isfinite(num_val) else num_val)
+      except (TypeError, ValueError):
+        row_vals.append(0.0)
+
+  X_input = np.nan_to_num(
+      np.array([row_vals], dtype=float), nan=0.0, posinf=0.0, neginf=0.0
   )
+  patient_table = Orange.data.Table.from_numpy(domain, X=X_input)
 
   pred_idx = int(model(patient_table)[0])
   probs = model(patient_table, model.Probs)[0]
