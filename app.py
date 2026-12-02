@@ -142,10 +142,14 @@ if submitted:
       except (TypeError, ValueError):
         row_vals.append(0.0)
 
+  feature_domain = Orange.data.Domain(domain.attributes)
   X_input = np.nan_to_num(
-      np.array([row_vals], dtype=float), nan=0.0, posinf=0.0, neginf=0.0
+      np.array([row_vals], dtype=float).reshape(1, len(domain.attributes)),
+      nan=0.0,
+      posinf=0.0,
+      neginf=0.0,
   )
-  patient_table = Orange.data.Table.from_numpy(domain, X=X_input)
+  patient_table = Orange.data.Table.from_numpy(feature_domain, X=X_input)
 
   pred_idx = int(model(patient_table)[0])
   probs = model(patient_table, model.Probs)[0]
