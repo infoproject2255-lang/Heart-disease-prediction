@@ -136,7 +136,6 @@ def map_features_to_domain(domain_attrs, raw_vals):
         except (TypeError, ValueError):
           mapped.append(0.0)
     else:
-      # Fallback for concatenated extra columns in the Orange domain
       mapped.append(0.0)
 
   return mapped
@@ -172,11 +171,17 @@ if submitted:
 
   pred_idx = int(model(patient_table)[0])
   probs = model(patient_table, model.Probs)[0]
-  pred_label = domain.class_var.values[pred_idx]
+  class_values = list(domain.class_var.values) if domain.class_var else ["0", "1"]
+  pred_label = class_values[pred_idx] if pred_idx < len(class_values) else str(pred_idx)
   risk_prob = float(probs[1]) * 100 if len(probs) > 1 else 0.0
 
+  with st.expander("Debug Model Output"):
+    st.write("Class values:", class_values)
+    st.write("Raw probs:", [float(p) for p in probs])
+    st.write("First 16 mapped values:", row_vals[:16])
+
   st.divider()
-  if pred_label == "1":
+  if str(pred_label) == "1":
     st.error(
         f"**Prediction: Heart Disease Detected (Class 1)** — Estimated Risk Probability: **{risk_prob:.1f}%**"
     )
