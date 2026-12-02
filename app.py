@@ -114,6 +114,15 @@ if submitted:
   # Build a 1-row Orange Table matching the exact attribute order and domain of your model
   normalized_inputs = {k.strip().lower(): v for k, v in inputs.items()}
 
+  st.write(
+      "Model attributes:",
+      [
+          (a.name, a.is_discrete, list(a.values) if a.is_discrete else None)
+          for a in domain.attributes
+      ],
+  )
+  st.write("Normalized input keys:", list(normalized_inputs.keys()))
+
   row_vals = []
   for attr in domain.attributes:
     key = attr.name.strip().lower()
@@ -141,6 +150,8 @@ if submitted:
         row_vals.append(0.0 if not np.isfinite(num_val) else num_val)
       except (TypeError, ValueError):
         row_vals.append(0.0)
+
+  st.write("Mapped row values:", row_vals)
 
   feature_domain = Orange.data.Domain(domain.attributes)
   X_input = np.nan_to_num(
